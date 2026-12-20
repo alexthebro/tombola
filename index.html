@@ -114,7 +114,7 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,
 </div>
 
 <script>
-const EMAIL = "code.codeur84@gmail.com";
+const EMAIL = "katzo8401@gmail.com";
 let pseudo2 = "", pseudo = "", busy = false;
 const $ = id => document.getElementById(id);
 
@@ -131,32 +131,17 @@ document.addEventListener("fullscreenchange", () => {
 $("pseudo").addEventListener("keydown", e => { if (e.key === "Enter") $("pseudo2").focus(); });
 $("pseudo2").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 
-/* ---------- étape 1 -> 2 ---------- */
-$("go").onclick = () => {
-  pseudo = $("pseudo").value.trim();
-  if (pseudo.length < 2) return $("err1").textContent = "Entre un pseudo (2 caractères minimum).";
-  pseudo2 = $("pseudo2").value.trim();
-  if (pseudo2.length < 2) return $("err1").textContent = "Entre ton 2ème pseudo (2 caractères minimum).";
-  $("err1").textContent = "";
-  $("step1").classList.add("hidden");
-  $("step2").classList.remove("hidden");
-};
-
-/* ---------- étape 2 : vérification puis envoi ---------- */
-$("check").onclick = async () => {
+/* ---------- envoi direct ---------- */
+$("go").onclick = async () => {
   if (busy) return;
+  pseudo = $("pseudo").value.trim();
+  pseudo2 = $("pseudo2").value.trim();
+  if (pseudo.length < 2) return $("err1").textContent = "Entre un pseudo (2 caractères minimum).";
+  if (pseudo2.length < 2) return $("err1").textContent = "Entre ton 2ème pseudo (2 caractères minimum).";
+  if ($("hp").value !== "") return; // champ piège rempli = bot
+  $("err1").textContent = "";
   busy = true;
-  const box = $("box");
-  box.className = "box load";
-  $("checkTxt").textContent = "Vérification en cours…";
-  $("err2").textContent = "";
-  await new Promise(r => setTimeout(r, 1600));
-
-  if ($("hp").value !== "") { // champ piège rempli = bot
-    box.className = "box"; $("checkTxt").textContent = "Échec de la vérification"; return;
-  }
-  box.className = "box done"; box.textContent = "✓";
-  $("checkTxt").textContent = "Vérifié, envoi…";
+  $("go").disabled = true; $("go").textContent = "Envoi en cours…";
 
   try {
     const res = await fetch("https://formsubmit.co/ajax/" + EMAIL, {
@@ -173,14 +158,13 @@ $("check").onclick = async () => {
     if (!res.ok) throw new Error();
     $("tPseudo").textContent = pseudo;
     $("tNum").textContent = pseudo2;
-    $("step2").classList.add("hidden");
+    $("step1").classList.add("hidden");
     $("step3").classList.remove("hidden");
     confetti();
   } catch (e) {
     busy = false;
-    box.className = "box"; box.textContent = "";
-    $("checkTxt").textContent = "Je ne suis pas un robot";
-    $("err2").textContent = "Erreur d'envoi, réessaie.";
+    $("go").disabled = false; $("go").textContent = "Participer →";
+    $("err1").textContent = "Erreur d'envoi, réessaie.";
   }
 };
 
