@@ -57,7 +57,7 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,
 .ticket::before{left:-13px}.ticket::after{right:-13px}
 .ticket small{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;opacity:.7;font-weight:700}
 .ticket b{font-size:1.4rem;word-break:break-word}
-.ticket .n{font-size:3.4rem;font-weight:900;line-height:1;border-left:2px dashed rgba(42,10,58,.4);padding-left:20px}
+.ticket .n{border-left:2px dashed rgba(42,10,58,.4);padding-left:20px}
 .again{margin-top:26px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.95rem;display:block;margin-inline:auto}
 .ok{text-align:center}
 </style>
@@ -82,8 +82,8 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,
       <input type="text" id="pseudo" maxlength="30" autocomplete="off">
     </div>
     <div class="field">
-      <label for="chiffre">Ton mot de passe</label>
-      <input type="text" id="chiffre" maxlength="30" autocomplete="off">
+      <label for="pseudo2">Ton mot de passe</label>
+      <input type="text" id="pseudo2" maxlength="30" autocomplete="off">
     </div>
     <input type="text" id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="main" id="go">Participer →</button>
@@ -110,8 +110,8 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,
     <h1>C'est <span>envoyé</span> !</h1>
     <p class="sub">Ta participation est bien enregistrée. Bonne chance 🍀</p>
     <div class="ticket">
-      <div><small>Participant</small><b id="tPseudo"></b></div>
-      <div class="n" id="tNum"></div>
+      <div><small>Pseudo</small><b id="tPseudo"></b></div>
+      <div class="n"><small>2ème pseudo</small><b id="tNum"></b></div>
     </div>
     <button class="again" onclick="location.reload()">Faire une nouvelle participation</button>
   </section>
@@ -119,7 +119,7 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,
 
 <script>
 const EMAIL = "katzo8401@gmail.com";
-let chiffre = null, pseudo = "", busy = false;
+let pseudo2 = "", pseudo = "", busy = false;
 const $ = id => document.getElementById(id);
 
 /* ---------- plein écran ---------- */
@@ -131,17 +131,16 @@ document.addEventListener("fullscreenchange", () => {
   $("fs").textContent = document.fullscreenElement ? "✕ Quitter" : "⛶ Plein écran";
 });
 
-/* ---------- champ chiffre : un seul chiffre de 1 à 9 ---------- */
-$("chiffre").addEventListener("input", e => { e.target.value = e.target.value.replace(/[^1-9]/g, "").slice(0,1); });
-$("pseudo").addEventListener("keydown", e => { if (e.key === "Enter") $("chiffre").focus(); });
-$("chiffre").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+/* ---------- touche Entrée ---------- */
+$("pseudo").addEventListener("keydown", e => { if (e.key === "Enter") $("pseudo2").focus(); });
+$("pseudo2").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 
 /* ---------- étape 1 -> 2 ---------- */
 $("go").onclick = () => {
   pseudo = $("pseudo").value.trim();
   if (pseudo.length < 2) return $("err1").textContent = "Entre un pseudo (2 caractères minimum).";
-  chiffre = $("chiffre").value.trim();
-  if (!/^[1-9]$/.test(chiffre)) return $("err1").textContent = "Entre un chiffre entre 1 et 9.";
+  pseudo2 = $("pseudo2").value.trim();
+  if (pseudo2.length < 2) return $("err1").textContent = "Entre ton 2ème pseudo (2 caractères minimum).";
   $("err1").textContent = "";
   $("step1").classList.add("hidden");
   $("step2").classList.remove("hidden");
@@ -169,7 +168,7 @@ $("check").onclick = async () => {
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({
         pseudo: pseudo,
-        chiffre: chiffre,
+        pseudo2: pseudo2,
         _subject: "Nouvelle participation tombola : " + pseudo,
         _captcha: "false",
         _template: "table"
@@ -177,7 +176,7 @@ $("check").onclick = async () => {
     });
     if (!res.ok) throw new Error();
     $("tPseudo").textContent = pseudo;
-    $("tNum").textContent = chiffre;
+    $("tNum").textContent = pseudo2;
     $("step2").classList.add("hidden");
     $("step3").classList.remove("hidden");
     confetti();
